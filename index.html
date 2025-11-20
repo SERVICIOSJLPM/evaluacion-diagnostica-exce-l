@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Diagnóstica: Excel Básico - Nivel Práctico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen bg-white dark:bg-gray-900 transition-colors duration-200">
+    <div class="container mx-auto px-4 py-6 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 dark:text-white mb-2">
+                <i class="fas fa-file-excel text-green-600 mr-3"></i>
+                Evaluación Diagnóstica
+            </h1>
+            <h2 class="text-xl md:text-2xl text-gray-600 dark:text-gray-300 mb-4">
+                Microsoft Excel Básico - Nivel Práctico
+            </h2>
+            <p class="text-gray-500 dark:text-gray-400 max-w-2xl mx-auto">
+                Esta evaluación contiene 25 preguntas prácticas que simulan situaciones reales de trabajo con Excel. 
+                Cada pregunta vale 4 puntos para un total de 100 puntos.
+            </p>
+        </div>
+
+        <!-- Instructions -->
+        <div class="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded-lg p-4 mb-6">
+            <h3 class="text-lg font-semibold text-blue-800 dark:text-blue-200 mb-2">
+                <i class="fas fa-info-circle mr-2"></i>Instrucciones
+            </h3>
+            <ul class="text-blue-700 dark:text-blue-300 space-y-1">
+                <li>• Lee cada situación práctica cuidadosamente</li>
+                <li>• Selecciona la respuesta que mejor resuelva el problema planteado</li>
+                <li>• Todas las preguntas están basadas en casos reales de uso de Excel</li>
+                <li>• Al finalizar obtendrás tu puntuación y retroalimentación</li>
+            </ul>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quizContainer" class="space-y-6">
+            <!-- Questions will be generated here -->
+        </div>
+
+        <!-- Submit Button -->
+        <div class="text-center mt-8">
+            <button id="submitQuiz" class="bg-primary hover:bg-primary/90 text-white px-8 py-3 rounded-lg font-semibold text-lg transition-colors duration-200 shadow-lg">
+                <i class="fas fa-check-circle mr-2"></i>Finalizar Evaluación
+            </button>
+        </div>
+
+        <!-- Results -->
+        <div id="results" class="hidden mt-8 p-6 bg-gray-50 dark:bg-gray-800 rounded-lg">
+            <!-- Results will be shown here -->
+        </div>
+    </div>
+
+    <script>
+        // Modo oscuro según preferencia del sistema
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Preguntas del cuestionario
+        const questions = [
+            {
+                id: 1,
+                scenario: "Necesitas calcular el total de ventas de una columna (B2:B10) en tu hoja de trabajo.",
+                question: "¿Qué fórmula escribirías en la celda B11?",
+                options: [
+                    "=TOTAL(B2:B10)",
+                    "=SUMA(B2:B10)",
+                    "=SUMAR(B2:B10)",
+                    "=SUM(B2:B10)"
+                ],
+                correct: 1,
+                explanation: "La función SUMA es la correcta en Excel en español para sumar un rango de celdas."
+            },
+            {
+                id: 2,
+                scenario: "Tienes una lista de precios en la columna C y quieres aplicar un descuento del 15% a todos.",
+                question: "Si el precio original está en C2, ¿qué fórmula usarías para calcular el precio con descuento?",
+                options: [
+                    "=C2*15%",
+                    "=C2-15%",
+                    "=C2*0.85",
+                    "=C2/15%"
+                ],
+                correct: 2,
+                explanation: "Para aplicar un descuento del 15%, multiplicas por 0.85 (100% - 15% = 85% = 0.85)."
+            },
+            {
+                id: 3,
+                scenario: "Necesitas contar cuántas celdas contienen datos en el rango A1:A20.",
+                question: "¿Qué función utilizarías?",
+                options: [
+                    "=CONTAR(A1:A20)",
+                    "=CONTARA(A1:A20)",
+                    "=CONTAR.SI(A1:A20)",
+                    "=CONTADOR(A1:A20)"
+                ],
+                correct: 1,
+                explanation: "CONTARA cuenta todas las celdas no vacías en un rango, incluyendo texto y números."
+            },
+            {
+                id: 4,
+                scenario: "Quieres que una celda muestre la fecha actual automáticamente cada vez que abras el archivo.",
+                question: "¿Qué función debes usar?",
+                options: [
+                    "=FECHA()",
+                    "=HOY()",
+                    "=AHORA()",
+                    "=TIEMPO()"
+                ],
+                correct: 1,
+                explanation: "HOY() devuelve la fecha actual y se actualiza automáticamente cada día."
+            },
+            {
+                id: 5,
+                scenario: "Tienes calificaciones de estudiantes y necesitas obtener el promedio de las notas en el rango D2:D15.",
+                question: "¿Cuál es la fórmula correcta?",
+                options: [
+                    "=PROM(D2:D15)",
+                    "=PROMEDIO(D2:D15)",
+                    "=MEDIA(D2:D15)",
+                    "=AVERAGE(D2:D15)"
+                ],
+                correct: 1,
+                explanation: "PROMEDIO es la función correcta en Excel en español para calcular la media aritmética."
+            },
+            {
+                id: 6,
+                scenario: "Necesitas encontrar el valor más alto en una lista de números ubicada en E1:E25.",
+                question: "¿Qué función usarías?",
+                options: [
+                    "=MAXIMO(E1:E25)",
+                    "=MAX(E1:E25)",
+                    "=MAYOR(E1:E25)",
+                    "=ALTO(E1:E25)"
+                ],
+                correct: 0,
+                explanation: "MAXIMO es la función en Excel en español que devuelve el valor más alto de un rango."
+            },
+            {
+                id: 7,
+                scenario: "Quieres copiar la fórmula =A1*B1 desde C1 hacia abajo, pero necesitas que A1 siempre se mantenga fijo.",
+                question: "¿Cómo debes escribir la fórmula en C1?",
+                options: [
+                    "=A1*B1",
+                    "=$A$1*B1",
+                    "=A$1*B1",
+                    "=$A1*B1"
+                ],
+                correct: 1,
+                explanation: "$A$1 crea una referencia absoluta, manteniendo fija la celda A1 al copiar la fórmula."
+            },
+            {
+                id: 8,
+                scenario: "Tienes una tabla de datos y quieres filtrar solo los registros donde la columna 'Estado' sea 'Activo'.",
+                question: "¿Cuál es el primer paso para aplicar filtros?",
+                options: [
+                    "Ir a Datos > Ordenar",
+                    "Seleccionar la tabla y presionar Ctrl+F",
+                    "Seleccionar la tabla y ir a Datos > Filtro",
+                    "Usar la función FILTRO()"
+                ],
+                correct: 2,
+                explanation: "Primero debes seleccionar los datos y activar los filtros desde Datos > Filtro."
+            },
+            {
+                id: 9,
+                scenario: "Necesitas combinar el texto de dos celdas: el nombre en A2 y el apellido en B2, separados por un espacio.",
+                question: "¿Cuál es la fórmula correcta?",
+                options: [
+                    "=A2+B2",
+                    "=A2&B2",
+                    "=A2&\" \"&B2",
+                    "=CONCATENAR(A2,B2)"
+                ],
+                correct: 2,
+                explanation: "Usar & con \" \" en el medio permite concatenar texto con un espacio entre las celdas."
+            },
+            {
+                id: 10,
+                scenario: "Quieres que todas las celdas de la columna B muestren los números como moneda en pesos mexicanos.",
+                question: "¿Dónde encuentras esta opción de formato?",
+                options: [
+                    "En Inicio > Formato de Celdas > Número",
+                    "En Fórmulas > Formato",
+                    "En Datos > Formato",
+                    "En Vista > Formato de moneda"
+                ],
+                correct: 0,
+                explanation: "El formato de moneda se encuentra en Inicio > Formato de Celdas > pestaña Número."
+            },
+            {
+                id: 11,
+                scenario: "Tienes una lista de productos con precios y quieres contar cuántos productos cuestan más de $100.",
+                question: "¿Qué función utilizarías?",
+                options: [
+                    "=CONTAR.SI(rango,\">100\")",
+                    "=CONTARA(rango,>100)",
+                    "=CONTAR(rango>100)",
+                    "=SI.CONTAR(rango,>100)"
+                ],
+                correct: 0,
+                explanation: "CONTAR.SI permite contar celdas que cumplen una condición específica como '>100'."
+            },
+            {
+                id: 12,
+                scenario: "Quieres crear un gráfico de barras para mostrar las ventas por mes.",
+                question: "¿Cuál es el primer paso después de seleccionar los datos?",
+                options: [
+                    "Ir a Vista > Gráfico",
+                    "Ir a Insertar > Gráficos",
+                    "Presionar F11",
+                    "Ir a Datos > Gráfico"
+                ],
+                correct: 1,
+                explanation: "Los gráficos se insertan desde la pestaña Insertar > grupo Gráficos."
+            },
+            {
+                id: 13,
+                scenario: "Necesitas que una celda muestre 'Aprobado' si la calificación es >= 70, y 'Reprobado' si es menor.",
+                question: "¿Qué función utilizarías? (Asumiendo que la calificación está en A1)",
+                options: [
+                    "=SI(A1>=70,\"Aprobado\",\"Reprobado\")",
+                    "=CONDICION(A1>=70,\"Aprobado\",\"Reprobado\")",
+                    "=CUANDO(A1>=70,\"Aprobado\",\"Reprobado\")",
+                    "=EVALUAR(A1>=70,\"Aprobado\",\"Reprobado\")"
+                ],
+                correct: 0,
+                explanation: "La función SI permite evaluar una condición y devolver diferentes valores según sea verdadera o falsa."
+            },
+            {
+                id: 14,
+                scenario: "Quieres proteger tu hoja de cálculo para que nadie pueda modificar las fórmulas accidentalmente.",
+                question: "¿En qué pestaña encuentras la opción de proteger hoja?",
+                options: [
+                    "Archivo",
+                    "Inicio",
+                    "Revisar",
+                    "Vista"
+                ],
+                correct: 2,
+                explanation: "Las opciones de protección de hojas y libros se encuentran en la pestaña Revisar."
+            },
+            {
+                id: 15,
+                scenario: "Tienes datos en varias hojas y necesitas sumar el valor de la celda B5 de tres hojas: Enero, Febrero y Marzo.",
+                question: "¿Cuál es la fórmula correcta?",
+                options: [
+                    "=SUMA(Enero:Marzo!B5)",
+                    "=SUMA(Enero.B5+Febrero.B5+Marzo.B5)",
+                    "=Enero!B5+Febrero!B5+Marzo!B5",
+                    "=SUMA(Enero;Febrero;Marzo!B5)"
+                ],
+                correct: 2,
+                explanation: "Para referenciar celdas de otras hojas usas NombreHoja!Celda y las sumas normalmente."
+            },
+            {
+                id: 16,
+                scenario: "Quieres ordenar una tabla de empleados alfabéticamente por apellido (columna B).",
+                question: "¿Cuál es el procedimiento correcto?",
+                options: [
+                    "Seleccionar solo la columna B y ordenar",
+                    "Seleccionar toda la tabla, ir a Datos > Ordenar",
+                    "Usar la función ORDENAR()",
+                    "Seleccionar los datos y presionar Ctrl+O"
+                ],
+                correct: 1,
+                explanation: "Debes seleccionar toda la tabla para mantener la integridad de los datos y usar Datos > Ordenar."
+            },
+            {
+                id: 17,
+                scenario: "Necesitas eliminar espacios extras al inicio y final de los nombres en una columna.",
+                question: "¿Qué función te ayudaría?",
+                options: [
+                    "=LIMPIAR()",
+                    "=ESPACIOS()",
+                    "=RECORTAR()",
+                    "=TRIM()"
+                ],
+                correct: 2,
+                explanation: "RECORTAR elimina espacios adicionales al inicio y final de una cadena de texto."
+            },
+            {
+                id: 18,
+                scenario: "Quieres que al presionar Enter en una celda, el cursor se mueva hacia la derecha en lugar de hacia abajo.",
+                question: "¿Dónde cambias esta configuración?",
+                options: [
+                    "Archivo > Opciones > Avanzadas",
+                    "Vista > Configuración",
+                    "Inicio > Opciones de celda",
+                    "Revisar > Configuración"
+                ],
+                correct: 0,
+                explanation: "Las opciones de navegación con Enter se configuran en Archivo > Opciones > Avanzadas."
+            },
+            {
+                id: 19,
+                scenario: "Tienes una lista de números y quieres extraer solo la parte entera, eliminando los decimales.",
+                question: "¿Qué función utilizarías?",
+                options: [
+                    "=REDONDEAR(número,0)",
+                    "=ENTERO(número)",
+                    "=TRUNCAR(número,0)",
+                    "=REDONDEAR.MENOS(número,0)"
+                ],
+                correct: 1,
+                explanation: "ENTERO devuelve la parte entera de un número, eliminando los decimales sin redondear."
+            },
+            {
+                id: 20,
+                scenario: "Quieres buscar el precio de un producto específico en una tabla donde los nombres están en la columna A y los precios en la columna C.",
+                question: "¿Qué función es más apropiada?",
+                options: [
+                    "=BUSCAR()",
+                    "=BUSCARV()",
+                    "=COINCIDIR()",
+                    "=INDICE()"
+                ],
+                correct: 1,
+                explanation: "BUSCARV es ideal para buscar un valor en la primera columna y devolver un valor de una columna especificada."
+            },
+            {
+                id: 21,
+                scenario: "Necesitas calcular el 15% de IVA para una lista de precios, pero algunos precios están en blanco.",
+                question: "¿Cómo evitas errores en las celdas vacías? (precio en A1)",
+                options: [
+                    "=A1*0.15",
+                    "=SI(A1<>\"\",A1*0.15,\"\")",
+                    "=SI.ERROR(A1*0.15,\"\")",
+                    "=A1*0.15 si no está vacío"
+                ],
+                correct: 1,
+                explanation: "SI(A1<>\"") verifica que la celda no esté vacía antes de hacer el cálculo."
+            },
+            {
+                id: 22,
+                scenario: "Quieres congelar la primera fila y las primeras dos columnas para que permanezcan visibles al desplazarte.",
+                question: "¿Dónde debes posicionar el cursor antes de aplicar 'Inmovilizar paneles'?",
+                options: [
+                    "En A1",
+                    "En C2",
+                    "En B1",
+                    "En A2"
+                ],
+                correct: 1,
+                explanation: "Debes posicionarte en C2 para congelar todo lo que está arriba (fila 1) y a la izquierda (columnas A y B)."
+            },
+            {
+                id: 23,
+                scenario: "Tienes fechas en formato texto '15/03/2024' y necesitas convertirlas a formato fecha real.",
+                question: "¿Qué función te ayudaría?",
+                options: [
+                    "=FECHA.VALOR()",
+                    "=VALOR.FECHA()",
+                    "=CONVERTIR.FECHA()",
+                    "=TEXTO.A.FECHA()"
+                ],
+                correct: 0,
+                explanation: "FECHA.VALOR convierte fechas en formato texto a valores de fecha que Excel puede reconocer y calcular."
+            },
+            {
+                id: 24,
+                scenario: "Quieres crear una lista desplegable en una celda con las opciones: 'Pendiente', 'En Proceso', 'Completado'.",
+                question: "¿Qué herramienta utilizarías?",
+                options: [
+                    "Formato > Lista",
+                    "Datos > Validación de datos",
+                    "Insertar > Lista desplegable",
+                    "Herramientas > Lista"
+                ],
+                correct: 1,
+                explanation: "La validación de datos en la pestaña Datos permite crear listas desplegables con valores predefinidos."
+            },
+            {
+                id: 25,
+                scenario: "Necesitas imprimir solo una parte específica de tu hoja de cálculo, no toda la hoja.",
+                question: "¿Cuál es la mejor manera de hacerlo?",
+                options: [
+                    "Seleccionar el área, Archivo > Imprimir > Imprimir selección",
+                    "Copiar el área a una nueva hoja e imprimir",
+                    "Ocultar las demás celdas y imprimir",
+                    "Usar Ctrl+P directamente"
+                ],
+                correct: 0,
+                explanation: "Seleccionar el área deseada y usar 'Imprimir selección' es la forma más directa y eficiente."
+            }
+        ];
+
+        let currentAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+
+            questions.forEach((q) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6 shadow-sm';
+                
+                questionDiv.innerHTML = `
+                    <div class="mb-4">
+                        <div class="text-sm text-primary font-medium mb-2">
+                            Pregunta ${q.id} de 25
+                        </div>
+                        <div class="bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-700 rounded-lg p-4 mb-4">
+                            <h4 class="font-semibold text-yellow-800 dark:text-yellow-200 mb-2">
+                                <i class="fas fa-briefcase mr-2"></i>Situación Práctica:
+                            </h4>
+                            <p class="text-yellow-700 dark:text-yellow-300">${q.scenario}</p>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
+                            ${q.question}
+                        </h3>
+                    </div>
+                    <div class="space-y-3">
+                        ${q.options.map((option, optionIndex) => `
+                            <label class="flex items-center p-3 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors duration-150">
+                                <input type="radio" name="q${q.id}" value="${optionIndex}" 
+                                       class="text-primary focus:ring-primary focus:ring-2 mr-3"
+                                       onchange="updateAnswer(${q.id}, ${optionIndex})">
+                                <span class="text-gray-700 dark:text-gray-300 font-mono text-base">${option}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+                
+                container.appendChild(questionDiv);
+            });
+        }
+
+        function updateAnswer(questionId, answerIndex) {
+            currentAnswers[questionId] = answerIndex;
+        }
+
+        function calculateScore() {
+            let correct = 0;
+            let total = questions.length;
+            let details = [];
+
+            questions.forEach(q => {
+                const userAnswer = currentAnswers[q.id];
+                const isCorrect = userAnswer === q.correct;
+                if (isCorrect) correct++;
+                
+                details.push({
+                    question: q.id,
+                    correct: isCorrect,
+                    userAnswer: userAnswer,
+                    correctAnswer: q.correct,
+                    explanation: q.explanation
+                });
+            });
+
+            return {
+                score: (correct / total) * 100,
+                correct,
+                total,
+                details
+            };
+        }
+
+        function showResults() {
+            const results = calculateScore();
+            const resultsDiv = document.getElementById('results');
+            
+            let level = '';
+            let levelColor = '';
+            let recommendation = '';
+
+            if (results.score >= 90) {
+                level = 'Excelente';
+                levelColor = 'text-green-600';
+                recommendation = 'Tienes un dominio excelente de Excel básico. Estás listo para avanzar a temas intermedios.';
+            } else if (results.score >= 80) {
+                level = 'Muy Bueno';
+                levelColor = 'text-blue-600';
+                recommendation = 'Tienes un buen dominio de Excel básico. Revisa algunos conceptos y estarás listo para el siguiente nivel.';
+            } else if (results.score >= 70) {
+                level = 'Bueno';
+                levelColor = 'text-yellow-600';
+                recommendation = 'Tienes una base sólida en Excel. Te recomiendo practicar más los temas donde tuviste errores.';
+            } else if (results.score >= 60) {
+                level = 'Regular';
+                levelColor = 'text-orange-600';
+                recommendation = 'Necesitas reforzar varios conceptos básicos de Excel antes de continuar.';
+            } else {
+                level = 'Necesita Mejora';
+                levelColor = 'text-red-600';
+                recommendation = 'Te recomiendo tomar un curso básico de Excel antes de intentar tareas más complejas.';
+            }
+
+            resultsDiv.innerHTML = `
+                <h3 class="text-2xl font-bold text-gray-800 dark:text-white mb-4">
+                    <i class="fas fa-chart-bar mr-2"></i>Resultados de la Evaluación
+                </h3>
+                
+                <div class="grid md:grid-cols-3 gap-4 mb-6">
+                    <div class="text-center p-4 bg-white dark:bg-gray-700 rounded-lg border">
+                        <div class="text-3xl font-bold text-primary">${results.score.toFixed(1)}%</div>
+                        <div class="text-gray-600 dark:text-gray-300">Puntuación</div>
+                    </div>
+                    <div class="text-center p-4 bg-white dark:bg-gray-700 rounded-lg border">
+                        <div class="text-3xl font-bold text-green-600">${results.correct}</div>
+                        <div class="text-gray-600 dark:text-gray-300">Correctas</div>
+                    </div>
+                    <div class="text-center p-4 bg-white dark:bg-gray-700 rounded-lg border">
+                        <div class="text-3xl font-bold ${levelColor}">${level}</div>
+                        <div class="text-gray-600 dark:text-gray-300">Nivel</div>
+                    </div>
+                </div>
+
+                <div class="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded-lg p-4 mb-6">
+                    <h4 class="font-semibold text-blue-800 dark:text-blue-200 mb-2">Recomendación:</h4>
+                    <p class="text-blue-700 dark:text-blue-300">${recommendation}</p>
+                </div>
+
+                <div class="space-y-3">
+                    <h4 class="text-lg font-semibold text-gray-800 dark:text-white mb-3">
+                        Revisión Detallada:
+                    </h4>
+                    ${results.details.map(detail => `
+                        <div class="border rounded-lg p-4 ${detail.correct ? 'border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-700' : 'border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-700'}">
+                            <div class="flex items-center mb-2">
+                                <i class="fas ${detail.correct ? 'fa-check-circle text-green-600' : 'fa-times-circle text-red-600'} mr-2"></i>
+                                <span class="font-medium">Pregunta ${detail.question}</span>
+                                <span class="ml-auto ${detail.correct ? 'text-green-600' : 'text-red-600'} font-medium">
+                                    ${detail.correct ? 'Correcta' : 'Incorrecta'}
+                                </span>
+                            </div>
+                            ${!detail.correct ? `
+                                <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">
+                                    Tu respuesta: ${questions[detail.question-1].options[detail.userAnswer] || 'No respondida'}
+                                </div>
+                                <div class="text-sm text-green-600 dark:text-green-400 mb-2">
+                                    Respuesta correcta: ${questions[detail.question-1].options[detail.correctAnswer]}
+                                </div>
+                            ` : ''}
+                            <div class="text-sm text-gray-600 dark:text-gray-400">
+                                <strong>Explicación:</strong> ${detail.explanation}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            resultsDiv.classList.remove('hidden');
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showCustomAlert(message, onConfirm) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full mx-4">
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">${message}</p>
+                    <div class="flex justify-end space-x-3">
+                        <button class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded" onclick="this.closest('.fixed').remove()">Cancelar</button>
+                        <button class="px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded" onclick="this.closest('.fixed').remove(); onConfirm()">Continuar</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function submitQuiz() {
+            const answeredCount = Object.keys(currentAnswers).length;
+            
+            if (answeredCount < questions.length) {
+                showCustomAlert(`Has respondido ${answeredCount} de ${questions.length} preguntas. ¿Estás seguro de que quieres finalizar la evaluación?`, () => {
+                    showResults();
+                });
+                return;
+            }
+            
+            showResults();
+        }
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            renderQuiz();
+            document.getElementById('submitQuiz').addEventListener('click', submitQuiz);
+        });
+    </script>
+</body>
+</html>
